@@ -191,6 +191,11 @@ class UpdateProjectTool implements ToolContract, ToolMetadataContract
                 }
             }
 
+            // Relationen (morphMany) lesen/schreiben den Morph-Alias ('project'), nicht den FQCN.
+            // Alt-Zeilen mit FQCN werden mitgefunden und beim Update auf den Alias normalisiert.
+            $morphClass = $project->getMorphClass();
+            $contextTypes = array_unique([$morphClass, PlannerProject::class]);
+
             // planned_minutes und estimated_hours → zentrales System
             $newPlannedMinutes = null;
             if (isset($arguments['planned_minutes'])) {
@@ -201,18 +206,18 @@ class UpdateProjectTool implements ToolContract, ToolMetadataContract
 
             if ($newPlannedMinutes !== null) {
                 if ($newPlannedMinutes > 0) {
-                    $existing = OrganizationTimePlanned::where('context_type', PlannerProject::class)
+                    $existing = OrganizationTimePlanned::whereIn('context_type', $contextTypes)
                         ->where('context_id', $project->id)
                         ->where('is_active', true)
                         ->first();
 
                     if ($existing) {
-                        app(StorePlannedTime::class)->update($existing, ['planned_minutes' => $newPlannedMinutes]);
+                        app(StorePlannedTime::class)->update($existing, ['planned_minutes' => $newPlannedMinutes, 'context_type' => $morphClass]);
                     } else {
                         app(StorePlannedTime::class)->store([
                             'team_id' => $project->team_id,
                             'user_id' => $context->user->id,
-                            'context_type' => PlannerProject::class,
+                            'context_type' => $morphClass,
                             'context_id' => $project->id,
                             'planned_minutes' => $newPlannedMinutes,
                             'note' => null,
@@ -220,7 +225,7 @@ class UpdateProjectTool implements ToolContract, ToolMetadataContract
                         ]);
                     }
                 } else {
-                    OrganizationTimePlanned::where('context_type', PlannerProject::class)
+                    OrganizationTimePlanned::whereIn('context_type', $contextTypes)
                         ->where('context_id', $project->id)
                         ->where('is_active', true)
                         ->update(['is_active' => false]);
@@ -229,7 +234,7 @@ class UpdateProjectTool implements ToolContract, ToolMetadataContract
 
             // Soll-Zeitraum über zentrales System speichern
             if (array_key_exists('planned_start', $arguments) || array_key_exists('planned_end', $arguments)) {
-                $existing = OrganizationTimePeriod::where('context_type', PlannerProject::class)
+                $existing = OrganizationTimePeriod::whereIn('context_type', $contextTypes)
                     ->where('context_id', $project->id)
                     ->where('is_active', true)
                     ->first();
@@ -245,7 +250,7 @@ class UpdateProjectTool implements ToolContract, ToolMetadataContract
                 }
 
                 if ($existing) {
-                    app(StorePlannedPeriod::class)->update($existing, $periodData);
+                    app(StorePlannedPeriod::class)->update($existing, $periodData + ['context_type' => $morphClass]);
                 } else {
                     $start = $periodData['planned_start'] ?? null;
                     $end = $periodData['planned_end'] ?? null;
@@ -253,7 +258,7 @@ class UpdateProjectTool implements ToolContract, ToolMetadataContract
                         app(StorePlannedPeriod::class)->store([
                             'team_id' => $project->team_id,
                             'user_id' => $context->user->id,
-                            'context_type' => PlannerProject::class,
+                            'context_type' => $morphClass,
                             'context_id' => $project->id,
                             'planned_start' => $start,
                             'planned_end' => $end,
