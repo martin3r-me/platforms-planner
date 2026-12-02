@@ -37,6 +37,14 @@ class PlannerProjectPolicy extends RolePolicy
         return $this->graphAllows($user, $project, 'manage');
     }
 
+    /**
+     * Restore eines soft-gelöschten Projekts — gleiche Schwelle wie delete() (Owner/Admin).
+     */
+    public function restore(User $user, $project): bool
+    {
+        return $this->graphAllows($user, $project, 'manage');
+    }
+
     public function create(User $user): bool
     {
         // Jedes Team-Mitglied kann Projekte erstellen (wird sein Ersteller).

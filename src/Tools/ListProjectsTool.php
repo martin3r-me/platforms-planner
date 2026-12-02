@@ -54,6 +54,15 @@ class ListProjectsTool implements ToolContract, ToolMetadataContract
                         'type' => 'string',
                         'description' => 'Optional: Suche nach Projektnamen (Legacy - nutze stattdessen search Parameter).'
                     ],
+                    'lifecycle_state' => [
+                        'type' => 'string',
+                        'description' => 'Optional: Filter nach Lebenszyklus-Status. Einzelwert oder kommagetrennt, z.B. "abgeschlossen" oder "abgeschlossen,verworfen". Werte: aktiv, ruhend, abgeschlossen, verworfen. Ohne Angabe: alle Status.'
+                    ],
+                    'deleted' => [
+                        'type' => 'string',
+                        'enum' => ['exclude', 'include', 'only'],
+                        'description' => 'Optional: Soft-gelöschte Projekte. "exclude" (Default) blendet sie aus, "include" zeigt sie zusätzlich, "only" nur gelöschte (Restore-Kandidaten, siehe planner.projects.RESTORE).'
+                    ],
                     'include_stale' => [
                         'type' => 'boolean',
                         'description' => 'Optional: Wenn true, werden auch stale (lange nicht angesehene) Projekte angezeigt. Default: false.'
@@ -101,6 +110,28 @@ class ListProjectsTool implements ToolContract, ToolMetadataContract
             // Org-Graphen erreichbar) — dieselbe Sicht wie die UI. Ohne das würde die
             // KI den ganzen Team-Bestand sehen, egal was der User darf.
             $query->visibleTo($context->user);
+
+            // Lebenszyklus-Filter (aktiv/ruhend/abgeschlossen/verworfen)
+            if (!empty($arguments['lifecycle_state'])) {
+                $allowedStates = array_map(fn ($c) => $c->value, \Platform\Planner\Enums\ProjectLifecycleState::cases());
+                $states = array_values(array_filter(array_map('trim', explode(',', (string) $arguments['lifecycle_state']))));
+                $invalid = array_diff($states, $allowedStates);
+                if (!empty($invalid)) {
+                    return ToolResult::error('VALIDATION_ERROR', 'Unbekannter lifecycle_state: ' . implode(', ', $invalid) . '. Erlaubt: ' . implode(', ', $allowedStates) . '.');
+                }
+                $query->whereIn('lifecycle_state', $states);
+            }
+
+            // Soft-gelöschte Projekte
+            $deleted = $arguments['deleted'] ?? 'exclude';
+            if (!in_array($deleted, ['exclude', 'include', 'only'], true)) {
+                return ToolResult::error('VALIDATION_ERROR', 'deleted muss "exclude", "include" oder "only" sein.');
+            }
+            if ($deleted === 'include') {
+                $query->withTrashed();
+            } elseif ($deleted === 'only') {
+                $query->onlyTrashed();
+            }
 
             // Stale Records einblenden wenn gewuenscht
             if (!empty($arguments['include_stale'])) {
@@ -200,6 +231,7 @@ class ListProjectsTool implements ToolContract, ToolMetadataContract
                     'kind' => $project->kind?->value,
                     'lifecycle_state' => $project->lifecycle_state?->value,
                     'lifecycle_state_changed_at' => $project->lifecycle_state_changed_at?->toIso8601String(),
+                    'deleted_at' => $project->deleted_at?->toIso8601String(),
                     'team_id' => $project->team_id,
                     'owner_user_id' => $project->user_id,
                     'owner_name' => $project->user->name ?? 'Unbekannt',
