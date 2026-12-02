@@ -324,6 +324,7 @@ class PlannerServiceProvider extends ServiceProvider
             $registry->register(new \Platform\Planner\Tools\UpdateProjectTool());
             $registry->register(new \Platform\Planner\Tools\ProjectVerbalizeTool());
             $registry->register(new \Platform\Planner\Tools\DeleteProjectTool());
+            $registry->register(new \Platform\Planner\Tools\RestoreProjectTool());
             $registry->register(new \Platform\Planner\Tools\TransferProjectTool());
 
             // Slot-Tools
