@@ -7,6 +7,7 @@ use Platform\Core\Contracts\ToolMetadataContract;
 use Platform\Core\Contracts\ToolDependencyContract;
 use Platform\Core\Contracts\ToolContext;
 use Platform\Core\Contracts\ToolResult;
+use Platform\Core\Contracts\DryRunnable;
 use Platform\Planner\Enums\TaskStoryPoints;
 use Platform\Planner\Models\PlannerProject;
 use Platform\Planner\Models\PlannerProjectSlot;
@@ -26,7 +27,7 @@ use Illuminate\Auth\Access\AuthorizationException;
  * 
  * LOOSE COUPLED: Definiert seine Dependencies selbst via ToolDependencyContract.
  */
-class CreateTaskTool implements ToolContract, ToolDependencyContract, ToolMetadataContract
+class CreateTaskTool implements ToolContract, ToolDependencyContract, ToolMetadataContract, DryRunnable
 {
     use \Platform\Planner\Tools\Concerns\ValidatesAssignee;
     public function getName(): string
@@ -317,6 +318,133 @@ class CreateTaskTool implements ToolContract, ToolDependencyContract, ToolMetada
             return ToolResult::success($response);
         } catch (\Throwable $e) {
             return ToolResult::error('EXECUTION_ERROR', 'Fehler beim Erstellen der Aufgabe: ' . $e->getMessage());
+        }
+    }
+
+    /**
+     * Seiteneffektfreier Probelauf (Slice 6, #7/#8 — erster dry_run-Opt-in).
+     *
+     * Spiegelt die read-only-Vorbedingungen von execute(), schreibt aber NICHTS:
+     * kein PlannerTask::create (→ keine Observer, kein `created`→notifyAssignment→Inbox,
+     * kein ItemDelivered-Event), kein StorePlannedTime. Darum bewusst `native` statt
+     * `transactional`: der Create-Pfad hat Außenwirkung (Inbox-Zustellung bei Zuweisung
+     * an andere), die ein Transaktions-Rollback nicht zurücknähme. Liefert eine Vorschau
+     * der Aufgabe, die entstünde; ein ungültiger Aufruf wirft (→ kein Token geprägt).
+     *
+     * Hinweis: spiegelt die Prüf-/Auflöse-Logik von execute() — bei Änderungen dort mitziehen.
+     */
+    public function dryRun(array $arguments, ToolContext $context): array
+    {
+        if (empty($arguments['title'])) {
+            throw new \RuntimeException('Titel ist erforderlich.');
+        }
+
+        if (!array_key_exists('story_points', $arguments) && array_key_exists('storyPoints', $arguments)) {
+            $arguments['story_points'] = $arguments['storyPoints'];
+        }
+
+        // Projekt + Policy
+        $project = null;
+        if (!empty($arguments['project_id'])) {
+            $project = PlannerProject::withStale()->find($arguments['project_id']);
+            if (!$project) {
+                throw new \RuntimeException('Projekt nicht gefunden (planner.projects.GET nutzen).');
+            }
+            $this->assertCanCreate($context, $project);
+        }
+
+        // Slot + Konsistenz
+        $slot = null;
+        if (!empty($arguments['project_slot_id'])) {
+            $slot = PlannerProjectSlot::find($arguments['project_slot_id']);
+            if (!$slot) {
+                throw new \RuntimeException('Slot nicht gefunden (planner.project_slots.GET nutzen).');
+            }
+            if ($project && $slot->project_id !== $project->id) {
+                throw new \RuntimeException('Slot gehört nicht zum angegebenen Projekt.');
+            }
+            if (!$project) {
+                $project = $slot->project;
+            }
+        }
+        $this->assertCanCreate($context, $project);
+
+        // Fälligkeitsdatum
+        $dueDate = null;
+        if (!empty($arguments['due_date'])) {
+            try {
+                $dueDate = Carbon::parse($arguments['due_date']);
+            } catch (\Exception $e) {
+                throw new \RuntimeException('Ungültiges Datumsformat (YYYY-MM-DD oder ISO 8601).');
+            }
+        }
+
+        // Story Points
+        $storyPointsValue = null;
+        if (array_key_exists('story_points', $arguments)) {
+            $sp = $arguments['story_points'];
+            if (is_string($sp)) {
+                $sp = trim($sp);
+            }
+            if ($sp === null || $sp === '' || $sp === 'null' || $sp === 0 || $sp === '0') {
+                $storyPointsValue = null;
+            } else {
+                $enum = TaskStoryPoints::tryFrom(strtolower((string) $sp));
+                if (!$enum) {
+                    throw new \RuntimeException('Ungültige story_points. Erlaubt: xs|s|m|l|xl|xxl.');
+                }
+                $storyPointsValue = $enum->value;
+            }
+        }
+
+        // Team + Verantwortlicher
+        $teamId = $project?->team_id ?? $context->team?->id;
+        if (!$teamId) {
+            throw new \RuntimeException('Kein Team gefunden. Persönliche Aufgaben benötigen ein Team im Kontext.');
+        }
+        $userInChargeId = $arguments['user_in_charge_id'] ?? $context->user->id;
+        if ($this->assigneeError((int) $userInChargeId, (int) $teamId)) {
+            throw new \RuntimeException('Ungültiger Verantwortlicher (user_in_charge_id) für dieses Team.');
+        }
+
+        $willHandoff = ((int) $userInChargeId !== (int) ($context->user->id ?? 0));
+
+        return [
+            'would_create' => 'planner.tasks.POST',
+            'task' => [
+                'title' => $arguments['title'],
+                'description' => $arguments['description'] ?? null,
+                'project_id' => $project?->id,
+                'project_name' => $project?->name,
+                'project_slot_id' => $slot?->id,
+                'project_slot_name' => $slot?->name,
+                'team_id' => (int) $teamId,
+                'user_in_charge_id' => (int) $userInChargeId,
+                'story_points' => $storyPointsValue,
+                'due_date' => $dueDate?->toIso8601String(),
+                'planned_minutes' => isset($arguments['planned_minutes']) ? (int) $arguments['planned_minutes'] : null,
+                'is_personal' => $project?->id === null,
+            ],
+            'effects' => array_values(array_filter([
+                'Neue Aufgabe wird angelegt.',
+                $willHandoff ? 'Zuweisung an eine andere Person → Posteingang-Zustellung beim neuen Inhaber.' : null,
+                (isset($arguments['planned_minutes']) && (int) $arguments['planned_minutes'] > 0) ? 'Geplante Zeit wird erfasst.' : null,
+            ])),
+            'note' => 'Simuliert — nichts gespeichert.',
+        ];
+    }
+
+    /**
+     * Read-only-Policy-Check (wie in execute()), wirft bei fehlender Berechtigung.
+     */
+    private function assertCanCreate(ToolContext $context, ?PlannerProject $project): void
+    {
+        try {
+            Gate::forUser($context->user)->authorize('create', [PlannerTask::class, $project]);
+        } catch (AuthorizationException $e) {
+            throw new \RuntimeException($project
+                ? 'Keine Berechtigung, in diesem Projekt Aufgaben zu erstellen (Policy).'
+                : 'Keine Berechtigung, Aufgaben zu erstellen (Policy).');
         }
     }
 
