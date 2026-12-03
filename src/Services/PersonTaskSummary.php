@@ -39,6 +39,7 @@ class PersonTaskSummary
 
             return [
                 'id'             => (int) $t->id,
+                'context_type'   => $t->getMorphClass(),
                 'title'          => $t->title ?: 'Aufgabe',
                 'project'        => $t->project?->name,
                 'is_frog'        => $isFrog,
