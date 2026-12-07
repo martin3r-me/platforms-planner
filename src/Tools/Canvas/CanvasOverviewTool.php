@@ -103,6 +103,31 @@ class CanvasOverviewTool implements ToolContract, ToolMetadataContract
             'requires_auth' => true,
             'requires_team' => true,
             'idempotent' => true,
+            'output_schema' => [
+                'type' => 'object',
+                'properties' => [
+                    'canvases' => ['type' => 'array', 'items' => ['type' => 'object', 'properties' => [
+                        'id' => ['type' => 'integer'],
+                        'uuid' => ['type' => 'string'],
+                        'name' => ['type' => ['string', 'null']],
+                        'project_id' => ['type' => ['integer', 'null']],
+                        'status' => ['type' => ['string', 'null']],
+                        'ampel' => ['type' => 'string', 'description' => 'Ampel-Farbe aus der Status-Bewertung.'],
+                        'score' => ['type' => 'integer'],
+                        'completeness' => ['type' => 'integer', 'description' => 'completeness_percent.'],
+                        'blocks_count' => ['type' => 'integer'],
+                        'snapshots_count' => ['type' => 'integer'],
+                        'updated_at' => ['type' => ['string', 'null'], 'description' => 'ISO-8601.'],
+                    ]]],
+                    'total' => ['type' => 'integer'],
+                    'by_status' => ['type' => 'object', 'properties' => [
+                        'open' => ['type' => 'integer'],
+                        'completed' => ['type' => 'integer'],
+                        'discarded' => ['type' => 'integer'],
+                    ]],
+                    'team_id' => ['type' => 'integer'],
+                ],
+            ],
         ];
     }
 }

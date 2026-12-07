@@ -156,6 +156,7 @@ class CreateProjectSlotTool implements ToolContract, ToolDependencyContract, Too
             'requires_team' => false,
             'risk_level' => 'write',
             'idempotent' => false,
+            'dry_run' => 'transactional',
         ];
     }
 }

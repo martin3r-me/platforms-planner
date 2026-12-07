@@ -364,6 +364,7 @@ class CreateProjectTool implements ToolContract, ToolDependencyContract, ToolMet
             'risk_level' => 'write',
             'idempotent' => false,
             'side_effects' => ['creates'],
+            'dry_run' => 'transactional',
         ];
     }
 }

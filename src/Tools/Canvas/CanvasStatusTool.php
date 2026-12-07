@@ -63,6 +63,29 @@ class CanvasStatusTool implements ToolContract, ToolMetadataContract
             'requires_auth' => true,
             'requires_team' => true,
             'idempotent' => true,
+            'output_schema' => [
+                'type' => 'object',
+                'description' => 'Health-/Vollstaendigkeits-Bewertung des Canvas. Felder haengen von der konfigurierten Analyse-Strategie ab (Default: traffic_light).',
+                'properties' => [
+                    'strategy' => ['type' => 'string', 'description' => 'Verwendete Analyse-Strategie (z.B. traffic_light).'],
+                    'canvas_id' => ['type' => 'integer'],
+                    'canvas_name' => ['type' => ['string', 'null']],
+                    'color' => ['type' => 'string', 'description' => 'Ampel-Farbe (traffic_light).'],
+                    'score' => ['type' => 'integer'],
+                    'completeness_percent' => ['type' => 'integer'],
+                    'filled_blocks' => ['type' => 'integer'],
+                    'total_blocks' => ['type' => 'integer'],
+                    'total_entries' => ['type' => 'integer'],
+                    'risk_count' => ['type' => 'integer'],
+                    'overdue_milestones' => ['type' => 'integer'],
+                    'warnings' => ['type' => 'array', 'items' => ['type' => 'string']],
+                    'block_stats' => ['type' => 'array', 'items' => ['type' => 'object', 'properties' => [
+                        'label' => ['type' => 'string'],
+                        'entry_count' => ['type' => 'integer'],
+                        'is_filled' => ['type' => 'boolean'],
+                    ]]],
+                ],
+            ],
         ];
     }
 }

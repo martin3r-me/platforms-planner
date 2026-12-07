@@ -224,6 +224,21 @@ class SnapshotSystemsDiagnoseTool implements ToolContract, ToolMetadataContract
             'requires_team' => false,
             'risk_level' => 'safe',
             'idempotent' => true,
+            'output_schema' => [
+                'type' => 'object',
+                'properties' => [
+                    'scope' => ['type' => 'string', 'description' => 'global | team'],
+                    'team_id' => ['type' => ['integer', 'null']],
+                    'checked_at' => ['type' => 'string'],
+                    'window_days' => ['type' => 'integer'],
+                    'overall' => ['type' => 'string', 'description' => 'z.B. ok | scheduler_likely_down | no_tables'],
+                    'summary' => ['type' => 'string'],
+                    'systems' => [
+                        'type' => 'object',
+                        'description' => 'Map Systemschlüssel (planner_projects, helpdesk_boards, dev_packages) => Diagnose-Objekt. Fehlende Tabelle: {status: "missing_table", note, command, scheduled_at}. Sonst: {status, command, scheduled_at, total_snapshots, latest_taken_on, latest_taken_at, cron_latest_taken_on, days_since_last_cron, cron_days_in_last_Nd, expected_days_in_window, today_snapshots, active_entities, today_coverage}.',
+                    ],
+                ],
+            ],
         ];
     }
 }

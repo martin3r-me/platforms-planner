@@ -182,6 +182,7 @@ class TransferProjectTool implements ToolContract, ToolMetadataContract
             'requires_team' => false,
             'risk_level' => 'write',
             'idempotent' => false,
+            'dry_run' => 'transactional',
         ];
     }
 }

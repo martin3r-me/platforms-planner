@@ -69,6 +69,24 @@ class DraftLogbookEntryTool implements ToolContract, ToolMetadataContract
             'requires_team' => false,
             'risk_level' => 'safe',
             'idempotent' => false,
+            'output_schema' => [
+                'type' => 'object',
+                'properties' => [
+                    'project_id' => ['type' => 'integer'],
+                    'project_name' => ['type' => 'string'],
+                    'since' => ['type' => 'string', 'description' => 'YYYY-MM-DD, Beginn des betrachteten Zeitraums.'],
+                    'prose' => ['type' => ['string', 'null'], 'description' => 'LLM-Faktenprosa, null ohne Engine/dry_run.'],
+                    'fact_sheet' => ['type' => ['object', 'string', 'null'], 'description' => 'Deterministische Faktenbasis.'],
+                    'suggested_refs' => ['type' => 'array', 'items' => ['type' => 'object', 'properties' => [
+                        'type' => ['type' => 'string', 'description' => 'task|canvas_snapshot.'],
+                        'ref' => ['type' => 'string'],
+                        'label' => ['type' => 'string'],
+                    ]]],
+                    'llm' => ['type' => 'boolean', 'description' => 'Ob LLM-Prosa erzeugt wurde.'],
+                    'error' => ['type' => ['string', 'null']],
+                    'hint' => ['type' => 'string'],
+                ],
+            ],
         ];
     }
 }

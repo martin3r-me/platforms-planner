@@ -229,6 +229,63 @@ class ListProjectsHealthTool implements ToolContract, ToolMetadataContract
             'requires_team' => true,
             'risk_level' => 'safe',
             'idempotent' => true,
+            'output_schema' => [
+                'type' => 'object',
+                'properties' => [
+                    'team_id' => ['type' => ['integer', 'null']],
+                    'lifecycle_state' => ['type' => 'array', 'items' => ['type' => 'string'], 'description' => 'Gefilterte Lifecycle-States.'],
+                    'summary' => ['type' => 'object', 'properties' => [
+                        'total_projects' => ['type' => 'integer'],
+                        'health_distribution' => ['type' => 'object', 'description' => 'Zähler je Farbe (red/yellow/green/gray) plus no_snapshot.', 'properties' => [
+                            'red' => ['type' => 'integer'],
+                            'yellow' => ['type' => 'integer'],
+                            'green' => ['type' => 'integer'],
+                            'gray' => ['type' => 'integer'],
+                            'no_snapshot' => ['type' => 'integer'],
+                        ]],
+                        'kickoff_open' => ['type' => 'integer'],
+                        'logbook_quiet' => ['type' => 'integer'],
+                        'risks_open' => ['type' => 'integer'],
+                        'tasks_overdue' => ['type' => 'integer'],
+                    ]],
+                    'projects' => ['type' => 'array', 'items' => ['type' => 'object', 'properties' => [
+                        'id' => ['type' => 'integer'],
+                        'name' => ['type' => ['string', 'null']],
+                        'lifecycle_state' => ['type' => ['string', 'null']],
+                        'project_type' => ['type' => ['string', 'null']],
+                        'health' => ['type' => 'object', 'properties' => [
+                            'score' => ['type' => ['number', 'null']],
+                            'color' => ['type' => ['string', 'null']],
+                            'delta' => ['type' => ['number', 'null']],
+                            'worst_axis' => ['type' => ['string', 'null']],
+                            'confidence' => ['type' => ['number', 'null']],
+                            'taken_on' => ['type' => ['string', 'null']],
+                        ]],
+                        'tasks' => ['type' => 'object', 'properties' => [
+                            'open' => ['type' => 'integer'],
+                            'overdue' => ['type' => 'integer'],
+                            'done_7d' => ['type' => 'integer'],
+                            'story_points_open' => ['type' => 'integer'],
+                            'minutes_logged' => ['type' => ['integer', 'null']],
+                        ]],
+                        'canvas' => ['type' => 'object', 'properties' => [
+                            'kickoff_done' => ['type' => 'boolean'],
+                            'completeness' => ['type' => ['number', 'null']],
+                        ]],
+                        'logbook' => ['type' => 'object', 'properties' => [
+                            'days_since_last_entry' => ['type' => ['integer', 'null']],
+                            'quiet' => ['type' => 'boolean'],
+                            'risks_open' => ['type' => 'integer'],
+                        ]],
+                        'attention_score' => ['type' => 'number'],
+                    ]]],
+                    'pagination' => ['type' => 'object', 'properties' => [
+                        'offset' => ['type' => 'integer'],
+                        'limit' => ['type' => 'integer'],
+                        'total' => ['type' => 'integer'],
+                    ]],
+                ],
+            ],
         ];
     }
 }

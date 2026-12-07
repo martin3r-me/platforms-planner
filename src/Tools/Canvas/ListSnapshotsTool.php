@@ -86,6 +86,23 @@ class ListSnapshotsTool implements ToolContract, ToolMetadataContract
             'requires_auth' => true,
             'requires_team' => true,
             'idempotent' => true,
+            'output_schema' => [
+                'type' => 'object',
+                'properties' => [
+                    'data' => ['type' => 'array', 'items' => ['type' => 'object', 'properties' => [
+                        'id' => ['type' => 'integer'],
+                        'uuid' => ['type' => 'string'],
+                        'version' => ['type' => 'integer'],
+                        'source' => ['type' => ['string', 'null'], 'description' => 'kickoff|manual|agent|auto|restore.'],
+                        'label' => ['type' => ['string', 'null']],
+                        'created_by_user_id' => ['type' => ['integer', 'null']],
+                        'created_at' => ['type' => ['string', 'null'], 'description' => 'ISO-8601.'],
+                    ]]],
+                    'pagination' => ['type' => ['object', 'null'], 'description' => 'Standard-Pagination (page, per_page, total, …) oder null.'],
+                    'canvas_id' => ['type' => 'integer'],
+                    'team_id' => ['type' => 'integer'],
+                ],
+            ],
         ];
     }
 }

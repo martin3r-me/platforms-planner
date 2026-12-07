@@ -121,6 +121,37 @@ class GetProjectSnapshotTrendTool implements ToolContract, ToolMetadataContract
             'requires_team' => false,
             'risk_level' => 'safe',
             'idempotent' => true,
+            'output_schema' => [
+                'type' => 'object',
+                'properties' => [
+                    'project_id' => ['type' => 'integer'],
+                    'project_title' => ['type' => 'string'],
+                    'from' => ['type' => 'string', 'description' => 'YYYY-MM-DD'],
+                    'to' => ['type' => 'string', 'description' => 'YYYY-MM-DD'],
+                    'count' => ['type' => 'integer'],
+                    'points' => ['type' => 'array', 'items' => ['type' => 'object', 'properties' => [
+                        'taken_on' => ['type' => ['string', 'null'], 'description' => 'YYYY-MM-DD'],
+                        'health_score' => ['type' => ['number', 'null']],
+                        'health_color' => ['type' => ['string', 'null']],
+                        'worst_axis' => ['type' => ['string', 'null']],
+                        'axis_scores' => ['type' => ['object', 'null'], 'description' => 'Achsen-Scores als Map.'],
+                        'canvas_score' => ['type' => ['number', 'null']],
+                        'canvas_color' => ['type' => ['string', 'null']],
+                        'confidence_score' => ['type' => ['number', 'null']],
+                        'tasks_total' => ['type' => ['integer', 'null']],
+                        'tasks_open' => ['type' => ['integer', 'null']],
+                        'tasks_done' => ['type' => ['integer', 'null']],
+                        'tasks_overdue' => ['type' => ['integer', 'null']],
+                        'tasks_frog' => ['type' => ['integer', 'null']],
+                        'story_points_open' => ['type' => ['number', 'null']],
+                        'story_points_done' => ['type' => ['number', 'null']],
+                        'minutes_logged' => ['type' => ['integer', 'null']],
+                        'minutes_planned' => ['type' => ['integer', 'null']],
+                        'budget_used_euro' => ['type' => ['number', 'null']],
+                        'delta_tasks_done' => ['type' => ['integer', 'null']],
+                    ]]],
+                ],
+            ],
         ];
     }
 }

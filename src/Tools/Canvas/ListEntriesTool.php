@@ -123,6 +123,27 @@ class ListEntriesTool implements ToolContract, ToolMetadataContract
             'requires_auth' => true,
             'requires_team' => true,
             'idempotent' => true,
+            'output_schema' => [
+                'type' => 'object',
+                'properties' => [
+                    'data' => ['type' => 'array', 'items' => ['type' => 'object', 'properties' => [
+                        'id' => ['type' => 'integer'],
+                        'uuid' => ['type' => 'string'],
+                        'title' => ['type' => ['string', 'null']],
+                        'content' => ['type' => ['string', 'null']],
+                        'entry_type' => ['type' => ['string', 'null']],
+                        'position' => ['type' => ['integer', 'null']],
+                        'metadata' => ['type' => ['object', 'array', 'null']],
+                        'created_by_user_id' => ['type' => ['integer', 'null']],
+                        'created_at' => ['type' => ['string', 'null'], 'description' => 'ISO-8601.'],
+                        'updated_at' => ['type' => ['string', 'null'], 'description' => 'ISO-8601.'],
+                    ]]],
+                    'pagination' => ['type' => ['object', 'null'], 'description' => 'Standard-Pagination oder null.'],
+                    'block_id' => ['type' => 'integer'],
+                    'block_type' => ['type' => ['string', 'null']],
+                    'guiding_questions' => ['type' => 'array', 'items' => ['type' => 'string']],
+                ],
+            ],
         ];
     }
 }

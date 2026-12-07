@@ -106,6 +106,7 @@ class CreateSnapshotTool implements ToolContract, ToolMetadataContract
             'requires_auth' => true,
             'requires_team' => false,
             'idempotent' => false,
+            'dry_run' => 'transactional',
         ];
     }
 }

@@ -186,6 +186,50 @@ class ListProjectSlotsTool implements ToolContract, ToolMetadataContract
             'requires_team' => false,
             'risk_level' => 'safe',
             'idempotent' => true,
+            'output_schema' => [
+                'type' => 'object',
+                'properties' => [
+                    'slots' => ['type' => 'array', 'items' => ['type' => 'object', 'properties' => [
+                        'id' => ['type' => 'integer'],
+                        'uuid' => ['type' => 'string'],
+                        'name' => ['type' => ['string', 'null']],
+                        'project_id' => ['type' => 'integer'],
+                        'order' => ['type' => 'integer'],
+                        'tasks_count' => ['type' => 'integer'],
+                        'tasks_open' => ['type' => 'integer'],
+                        'tasks_done' => ['type' => 'integer'],
+                        'created_at' => ['type' => 'string'],
+                    ]]],
+                    'slots_count' => ['type' => 'integer'],
+                    'backlog' => ['type' => 'object', 'properties' => [
+                        'tasks' => ['type' => 'array', 'items' => ['type' => 'object', 'properties' => [
+                            'id' => ['type' => 'integer'],
+                            'uuid' => ['type' => 'string'],
+                            'title' => ['type' => 'string'],
+                            'description' => ['type' => ['string', 'null']],
+                            'is_done' => ['type' => 'boolean'],
+                            'lifecycle_state' => ['type' => ['string', 'null']],
+                            'due_date' => ['type' => ['string', 'null']],
+                            'user_in_charge_id' => ['type' => ['integer', 'null']],
+                            'user_in_charge_name' => ['type' => 'string'],
+                            'created_at' => ['type' => 'string'],
+                        ]]],
+                        'tasks_count' => ['type' => 'integer'],
+                        'tasks_open' => ['type' => 'integer'],
+                        'tasks_done' => ['type' => 'integer'],
+                        'note' => ['type' => 'string'],
+                    ]],
+                    'project_id' => ['type' => 'integer'],
+                    'project_name' => ['type' => ['string', 'null']],
+                    'summary' => ['type' => 'object', 'properties' => [
+                        'total_slots' => ['type' => 'integer'],
+                        'total_tasks_in_slots' => ['type' => 'integer'],
+                        'backlog_tasks' => ['type' => 'integer'],
+                        'total_project_tasks' => ['type' => 'integer'],
+                    ]],
+                    'message' => ['type' => 'string'],
+                ],
+            ],
         ];
     }
 }

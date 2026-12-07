@@ -112,6 +112,32 @@ class CanvasChangesTool implements ToolContract, ToolMetadataContract
             'requires_auth' => true,
             'requires_team' => false,
             'idempotent' => true,
+            'output_schema' => [
+                'type' => 'object',
+                'description' => 'Diff eines Canvas zwischen zwei Ständen. Bei since-Modus zusätzlich since/base statt from.',
+                'properties' => [
+                    'canvas_id' => ['type' => 'integer'],
+                    'since' => ['type' => 'string', 'description' => 'Nur im since-Modus (ISO-8601).'],
+                    'base' => ['type' => ['object', 'null'], 'description' => 'Nur im since-Modus: Snapshot-Meta der Basis.'],
+                    'from' => ['type' => 'object', 'description' => 'Snapshot-Meta der Basis-Version.', 'properties' => [
+                        'id' => ['type' => 'integer'],
+                        'version' => ['type' => 'integer'],
+                        'source' => ['type' => ['string', 'null']],
+                        'source_label' => ['type' => ['string', 'null']],
+                        'label' => ['type' => ['string', 'null']],
+                        'created_at' => ['type' => ['string', 'null']],
+                        'created_by' => ['type' => ['string', 'null']],
+                    ]],
+                    'to' => ['type' => ['object', 'string'], 'description' => "Snapshot-Meta der Ziel-Version oder der String 'current'."],
+                    'changes' => ['type' => 'object', 'description' => 'Pro Block-Typ: {label, added[], removed[], modified[]}. added/removed = Entry-Views, modified = {uuid, before, after}.'],
+                    'has_changes' => ['type' => 'boolean'],
+                    'summary' => ['type' => 'object', 'properties' => [
+                        'added' => ['type' => 'integer'],
+                        'removed' => ['type' => 'integer'],
+                        'modified' => ['type' => 'integer'],
+                    ]],
+                ],
+            ],
         ];
     }
 }

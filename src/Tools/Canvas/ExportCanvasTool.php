@@ -62,6 +62,42 @@ class ExportCanvasTool implements ToolContract, ToolMetadataContract
             'requires_auth' => true,
             'requires_team' => true,
             'idempotent' => true,
+            'output_schema' => [
+                'type' => 'object',
+                'properties' => [
+                    'canvas' => ['type' => 'object', 'properties' => [
+                        'id' => ['type' => 'integer'],
+                        'uuid' => ['type' => 'string'],
+                        'name' => ['type' => ['string', 'null']],
+                        'description' => ['type' => ['string', 'null']],
+                        'status' => ['type' => ['string', 'null']],
+                        'project_id' => ['type' => ['integer', 'null']],
+                        'team_id' => ['type' => ['integer', 'null']],
+                        'created_at' => ['type' => ['string', 'null']],
+                        'updated_at' => ['type' => ['string', 'null']],
+                    ]],
+                    'sections' => ['type' => 'array', 'items' => ['type' => 'object', 'properties' => [
+                        'block_type' => ['type' => 'string'],
+                        'label' => ['type' => 'string'],
+                        'description' => ['type' => 'string'],
+                        'entries' => ['type' => 'array', 'items' => ['type' => 'object', 'properties' => [
+                            'id' => ['type' => 'integer'],
+                            'uuid' => ['type' => 'string'],
+                            'title' => ['type' => ['string', 'null']],
+                            'content' => ['type' => ['string', 'null']],
+                            'entry_type' => ['type' => ['string', 'null']],
+                            'position' => ['type' => ['integer', 'null']],
+                            'metadata' => ['type' => ['object', 'null']],
+                        ]]],
+                        'entry_count' => ['type' => 'integer'],
+                    ]]],
+                    'summary' => ['type' => 'object', 'properties' => [
+                        'total_entries' => ['type' => 'integer'],
+                        'filled_blocks' => ['type' => 'integer'],
+                        'total_blocks' => ['type' => 'integer'],
+                    ]],
+                ],
+            ],
         ];
     }
 }

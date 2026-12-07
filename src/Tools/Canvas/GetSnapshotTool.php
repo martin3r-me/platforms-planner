@@ -92,6 +92,18 @@ class GetSnapshotTool implements ToolContract, ToolMetadataContract
             'requires_auth' => true,
             'requires_team' => true,
             'idempotent' => true,
+            'output_schema' => [
+                'type' => 'object',
+                'properties' => [
+                    'id' => ['type' => 'integer'],
+                    'uuid' => ['type' => 'string'],
+                    'canvas_id' => ['type' => 'integer'],
+                    'version' => ['type' => 'integer'],
+                    'snapshot_data' => ['type' => 'object', 'description' => 'Vollständiger serialisierter Canvas-Zustand dieser Version.'],
+                    'created_by_user_id' => ['type' => ['integer', 'null']],
+                    'created_at' => ['type' => ['string', 'null'], 'description' => 'ISO-8601.'],
+                ],
+            ],
         ];
     }
 }

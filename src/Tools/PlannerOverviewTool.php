@@ -136,6 +136,46 @@ class PlannerOverviewTool implements ToolContract, ToolMetadataContract
             'risk_level' => 'safe',
             'idempotent' => true,
             'recommended_for' => 'Verstehen des Planner-Konzepts (Canvas · Logbuch · Arbeit) und Finden des passenden Tools',
+            'output_schema' => [
+                'type' => 'object',
+                'description' => 'Statische Konzept-/Hilfe-Übersicht des Planner-Moduls plus live aus der Registry gruppierte Tools.',
+                'properties' => [
+                    'module' => ['type' => 'string'],
+                    'principle' => ['type' => 'string'],
+                    'axes' => ['type' => 'object', 'properties' => [
+                        'state_canvas' => ['type' => 'object', 'properties' => [
+                            'what' => ['type' => 'string'],
+                            'semantics' => ['type' => 'string'],
+                            'kickoff' => ['type' => 'string'],
+                            'addressing' => ['type' => 'string'],
+                        ]],
+                        'history_logbook' => ['type' => 'object', 'properties' => [
+                            'what' => ['type' => 'string'],
+                            'semantics' => ['type' => 'string'],
+                            'flow' => ['type' => 'string'],
+                            'stale_after_days' => ['type' => 'integer'],
+                        ]],
+                        'work_tasks' => ['type' => 'object', 'properties' => [
+                            'what' => ['type' => 'string'],
+                            'lifecycle' => ['type' => 'string'],
+                            'staleness' => ['type' => 'string'],
+                        ]],
+                    ]],
+                    'project' => ['type' => 'object', 'properties' => [
+                        'lifecycle' => ['type' => 'string'],
+                        'access' => ['type' => 'string'],
+                        'health' => ['type' => 'string'],
+                    ]],
+                    'workflows' => ['type' => 'object', 'description' => 'Je Workflow eine Liste von Schritt-Strings.', 'properties' => [
+                        'understand_project' => ['type' => 'array', 'items' => ['type' => 'string']],
+                        'new_project' => ['type' => 'array', 'items' => ['type' => 'string']],
+                        'record_decision' => ['type' => 'array', 'items' => ['type' => 'string']],
+                        'finish_task' => ['type' => 'array', 'items' => ['type' => 'string']],
+                        'undo_canvas_change' => ['type' => 'array', 'items' => ['type' => 'string']],
+                    ]],
+                    'tools' => ['type' => 'object', 'description' => 'Map Bereich => { tool_name => Kurzbeschreibung }, live aus der Tool-Registry.'],
+                ],
+            ],
         ];
     }
 }

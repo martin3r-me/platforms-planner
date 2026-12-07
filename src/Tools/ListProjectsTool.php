@@ -283,6 +283,57 @@ class ListProjectsTool implements ToolContract, ToolMetadataContract
             'requires_team' => false, // Team kann optional sein
             'risk_level' => 'safe',
             'idempotent' => true,
+            'output_schema' => [
+                'type' => 'object',
+                'properties' => [
+                    'projects' => ['type' => 'array', 'items' => ['type' => 'object', 'properties' => [
+                        'id' => ['type' => 'integer'],
+                        'uuid' => ['type' => 'string'],
+                        'name' => ['type' => ['string', 'null']],
+                        'title' => ['type' => ['string', 'null']],
+                        'description' => ['type' => ['string', 'null']],
+                        'project_type' => ['type' => ['string', 'null']],
+                        'kind' => ['type' => ['string', 'null']],
+                        'lifecycle_state' => ['type' => ['string', 'null']],
+                        'lifecycle_state_changed_at' => ['type' => ['string', 'null']],
+                        'deleted_at' => ['type' => ['string', 'null']],
+                        'team_id' => ['type' => ['integer', 'null']],
+                        'owner_user_id' => ['type' => ['integer', 'null']],
+                        'owner_name' => ['type' => 'string'],
+                        'members' => ['type' => 'array', 'items' => ['type' => 'object', 'properties' => [
+                            'user_id' => ['type' => ['integer', 'null']],
+                            'user_name' => ['type' => 'string'],
+                            'role' => ['type' => 'string'],
+                        ]]],
+                        'billing_method' => ['type' => ['string', 'null']],
+                        'hourly_rate' => ['type' => ['number', 'null']],
+                        'budget_amount' => ['type' => ['number', 'null']],
+                        'currency' => ['type' => ['string', 'null']],
+                        'entity_links' => ['type' => 'array', 'items' => ['type' => 'object', 'properties' => [
+                            'entity_id' => ['type' => ['integer', 'null']],
+                            'entity_name' => ['type' => ['string', 'null']],
+                        ]]],
+                        'planned_start' => ['type' => ['string', 'null']],
+                        'planned_end' => ['type' => ['string', 'null']],
+                        'planned_minutes' => ['type' => ['integer', 'null']],
+                        'estimated_hours' => ['type' => ['number', 'null']],
+                        'done' => ['type' => 'boolean'],
+                        'created_at' => ['type' => 'string'],
+                        'last_viewed_at' => ['type' => ['string', 'null']],
+                        'structure' => ['type' => 'object', 'properties' => [
+                            'slots_count' => ['type' => 'integer'],
+                            'tasks_in_slots' => ['type' => 'integer'],
+                            'backlog_tasks' => ['type' => 'integer'],
+                            'backlog_tasks_open' => ['type' => 'integer'],
+                            'total_tasks' => ['type' => 'integer'],
+                            'note' => ['type' => 'string'],
+                        ]],
+                    ]]],
+                    'count' => ['type' => 'integer'],
+                    'team_id' => ['type' => ['integer', 'null']],
+                    'message' => ['type' => 'string'],
+                ],
+            ],
         ];
     }
 }

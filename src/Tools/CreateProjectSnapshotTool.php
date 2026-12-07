@@ -86,6 +86,7 @@ class CreateProjectSnapshotTool implements ToolContract, ToolMetadataContract
             'requires_team' => false,
             'risk_level' => 'write',
             'idempotent' => true, // max 1 Snapshot/Tag/Projekt — ueberschreibt deterministisch
+            'dry_run' => 'transactional',
         ];
     }
 }

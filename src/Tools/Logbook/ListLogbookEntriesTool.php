@@ -90,6 +90,29 @@ class ListLogbookEntriesTool implements ToolContract, ToolMetadataContract
             'requires_team' => false,
             'risk_level' => 'safe',
             'idempotent' => true,
+            'output_schema' => [
+                'type' => 'object',
+                'properties' => [
+                    'project_id' => ['type' => 'integer'],
+                    'project_name' => ['type' => 'string'],
+                    'entries' => ['type' => 'array', 'items' => ['type' => 'object', 'properties' => [
+                        'id' => ['type' => 'integer'],
+                        'uuid' => ['type' => 'string'],
+                        'project_id' => ['type' => 'integer'],
+                        'type' => ['type' => 'string', 'description' => 'decision|milestone|risk.'],
+                        'type_label' => ['type' => 'string'],
+                        'title' => ['type' => 'string'],
+                        'rationale' => ['type' => ['string', 'null']],
+                        'occurred_on' => ['type' => ['string', 'null'], 'description' => 'YYYY-MM-DD.'],
+                        'refs' => ['type' => 'array', 'description' => 'Verweise auf Aufgaben/Commits/Canvas.'],
+                        'supersedes_entry_id' => ['type' => ['integer', 'null']],
+                        'source' => ['type' => ['string', 'null']],
+                        'created_by' => ['type' => ['string', 'null']],
+                        'created_at' => ['type' => ['string', 'null'], 'description' => 'ISO-8601.'],
+                    ]]],
+                    'count' => ['type' => 'integer'],
+                ],
+            ],
         ];
     }
 }

@@ -85,6 +85,53 @@ class GetCanvasTool implements ToolContract, ToolMetadataContract
             'requires_auth' => true,
             'requires_team' => true,
             'idempotent' => true,
+            'output_schema' => [
+                'type' => 'object',
+                'properties' => [
+                    'canvas' => ['type' => 'object', 'properties' => [
+                        'id' => ['type' => 'integer'],
+                        'uuid' => ['type' => 'string'],
+                        'name' => ['type' => ['string', 'null']],
+                        'description' => ['type' => ['string', 'null']],
+                        'status' => ['type' => ['string', 'null']],
+                        'project_id' => ['type' => ['integer', 'null']],
+                        'team_id' => ['type' => ['integer', 'null']],
+                        'created_at' => ['type' => ['string', 'null']],
+                        'updated_at' => ['type' => ['string', 'null']],
+                    ]],
+                    'blocks' => [
+                        'type' => 'object',
+                        'description' => 'Bloecke nach block_type gekeyed.',
+                        'additionalProperties' => ['type' => 'object', 'properties' => [
+                            'id' => ['type' => 'integer'],
+                            'label' => ['type' => ['string', 'null']],
+                            'position' => ['type' => ['integer', 'null']],
+                            'guiding_questions' => ['type' => 'array', 'items' => ['type' => 'string']],
+                            'description' => ['type' => 'string'],
+                            'entries' => ['type' => 'array', 'items' => ['type' => 'object', 'properties' => [
+                                'id' => ['type' => 'integer'],
+                                'uuid' => ['type' => 'string'],
+                                'title' => ['type' => ['string', 'null']],
+                                'content' => ['type' => ['string', 'null']],
+                                'entry_type' => ['type' => ['string', 'null']],
+                                'position' => ['type' => ['integer', 'null']],
+                                'metadata' => ['type' => ['object', 'null']],
+                            ]]],
+                        ]],
+                    ],
+                    'kickoff' => ['type' => 'object', 'properties' => [
+                        'completed' => ['type' => 'boolean'],
+                        'completed_at' => ['type' => ['string', 'null']],
+                        'version' => ['type' => ['integer', 'null']],
+                        'hint' => ['type' => ['string', 'null']],
+                    ]],
+                    'versions' => ['type' => 'object', 'properties' => [
+                        'count' => ['type' => 'integer'],
+                        'latest' => ['type' => ['integer', 'null']],
+                        'latest_at' => ['type' => ['string', 'null']],
+                    ]],
+                ],
+            ],
         ];
     }
 }

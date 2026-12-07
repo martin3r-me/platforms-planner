@@ -143,6 +143,40 @@ class GetProjectSlotTool implements ToolContract, ToolMetadataContract
             'requires_team' => false,
             'risk_level' => 'safe',
             'idempotent' => true,
+            'output_schema' => [
+                'type' => 'object',
+                'properties' => [
+                    'id' => ['type' => 'integer'],
+                    'uuid' => ['type' => 'string'],
+                    'name' => ['type' => ['string', 'null']],
+                    'order' => ['type' => 'integer'],
+                    'project_id' => ['type' => 'integer'],
+                    'project_name' => ['type' => 'string'],
+                    'created_at' => ['type' => 'string'],
+                    'updated_at' => ['type' => 'string'],
+                    'structure' => ['type' => 'object', 'properties' => [
+                        'tasks_count' => ['type' => 'integer'],
+                        'tasks_open' => ['type' => 'integer'],
+                        'tasks_done' => ['type' => 'integer'],
+                        'tasks' => ['type' => 'array', 'items' => ['type' => 'object', 'properties' => [
+                            'id' => ['type' => 'integer'],
+                            'uuid' => ['type' => 'string'],
+                            'title' => ['type' => 'string'],
+                            'description' => ['type' => ['string', 'null']],
+                            'dod' => ['type' => ['string', 'null']],
+                            'is_done' => ['type' => 'boolean'],
+                            'lifecycle_state' => ['type' => ['string', 'null']],
+                            'due_date' => ['type' => ['string', 'null']],
+                            'user_in_charge_id' => ['type' => ['integer', 'null']],
+                            'user_in_charge_name' => ['type' => 'string'],
+                            'planned_minutes' => ['type' => 'integer'],
+                            'order' => ['type' => 'integer'],
+                            'created_at' => ['type' => 'string'],
+                            'updated_at' => ['type' => 'string'],
+                        ]]],
+                    ]],
+                ],
+            ],
         ];
     }
 }

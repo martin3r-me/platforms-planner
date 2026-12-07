@@ -103,6 +103,7 @@ class ReorderEntriesTool implements ToolContract, ToolMetadataContract
             'requires_auth' => true,
             'requires_team' => true,
             'idempotent' => true,
+            'dry_run' => 'transactional',
         ];
     }
 }

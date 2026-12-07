@@ -176,6 +176,68 @@ class ProjectBriefTool implements ToolContract, ToolMetadataContract
             'requires_team' => false,
             'risk_level' => 'safe',
             'idempotent' => true,
+            'output_schema' => [
+                'type' => 'object',
+                'properties' => [
+                    'project' => ['type' => 'object', 'properties' => [
+                        'id' => ['type' => 'integer'],
+                        'name' => ['type' => ['string', 'null']],
+                        'description' => ['type' => ['string', 'null']],
+                        'lifecycle_state' => ['type' => ['string', 'null']],
+                        'project_type' => ['type' => ['string', 'null']],
+                        'planned_start' => ['type' => ['string', 'null']],
+                        'planned_end' => ['type' => ['string', 'null']],
+                    ]],
+                    'state_canvas' => ['type' => ['object', 'null'], 'properties' => [
+                        'canvas_id' => ['type' => 'integer'],
+                        'kickoff_completed' => ['type' => 'boolean'],
+                        'kickoff_completed_at' => ['type' => ['string', 'null']],
+                        'completeness_percent' => ['type' => ['number', 'null']],
+                        'warnings' => ['type' => 'array', 'items' => ['type' => 'string']],
+                        'blocks' => ['type' => 'object', 'description' => 'Map Block-Typ => {label, count, top[]}.'],
+                        'changes_since_last_logbook_entry' => ['type' => ['object', 'null'], 'properties' => [
+                            'summary' => ['type' => 'string'],
+                            'has_changes' => ['type' => 'boolean'],
+                        ]],
+                    ]],
+                    'history_logbook' => ['type' => 'object', 'properties' => [
+                        'last_entry_at' => ['type' => ['string', 'null']],
+                        'days_since_last_entry' => ['type' => ['integer', 'null']],
+                        'recent' => ['type' => 'array', 'items' => ['type' => 'object', 'properties' => [
+                            'id' => ['type' => 'integer'],
+                            'type' => ['type' => 'string'],
+                            'title' => ['type' => ['string', 'null']],
+                            'rationale' => ['type' => ['string', 'null']],
+                            'occurred_on' => ['type' => 'string'],
+                        ]]],
+                        'open_risks' => ['type' => 'array', 'items' => ['type' => 'object', 'properties' => [
+                            'id' => ['type' => 'integer'],
+                            'type' => ['type' => 'string'],
+                            'title' => ['type' => ['string', 'null']],
+                            'rationale' => ['type' => ['string', 'null']],
+                            'occurred_on' => ['type' => 'string'],
+                        ]]],
+                    ]],
+                    'work_tasks' => ['type' => 'object', 'properties' => [
+                        'open' => ['type' => 'integer'],
+                        'overdue' => ['type' => 'integer'],
+                        'done_since_last_logbook_entry' => ['type' => 'integer'],
+                        'next_due' => ['type' => 'array', 'items' => ['type' => 'object', 'properties' => [
+                            'id' => ['type' => 'integer'],
+                            'title' => ['type' => 'string'],
+                            'due_date' => ['type' => ['string', 'null']],
+                        ]]],
+                    ]],
+                    'health' => ['type' => ['object', 'null'], 'properties' => [
+                        'score' => ['type' => ['number', 'null']],
+                        'color' => ['type' => ['string', 'null']],
+                        'delta' => ['type' => ['number', 'null']],
+                        'taken_on' => ['type' => ['string', 'null']],
+                    ]],
+                    'since' => ['type' => 'string'],
+                    'next_steps' => ['type' => 'array', 'items' => ['type' => 'string']],
+                ],
+            ],
         ];
     }
 }

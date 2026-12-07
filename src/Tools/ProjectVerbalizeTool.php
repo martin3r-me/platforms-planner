@@ -251,6 +251,41 @@ class ProjectVerbalizeTool implements ToolContract, ToolMetadataContract
             'requires_team' => false,
             'risk_level' => 'safe',
             'idempotent' => false,
+            'output_schema' => [
+                'type' => 'object',
+                'description' => 'Zwei Modi: dry_run=true liefert fact_sheet + dry_run:true (kein LLM). Sonst prose (verbalisierter Bericht); fact_sheet nur bei include_fact_sheet=true.',
+                'properties' => [
+                    'project_id' => ['type' => 'integer'],
+                    'project_name' => ['type' => ['string', 'null']],
+                    'dry_run' => ['type' => 'boolean', 'description' => 'Nur im dry_run-Modus gesetzt (true).'],
+                    'prose' => ['type' => 'string', 'description' => 'Nur im Voll-Modus: verbalisierter Bericht.'],
+                    'fact_sheet' => ['type' => 'string', 'description' => 'Deterministische Faktenbasis (dry_run immer, sonst nur bei include_fact_sheet=true).'],
+                    'meta' => ['type' => 'object', 'description' => 'Meta-Infos; im Voll-Modus zusätzlich mit ReportEngine-Meta (model, usage) gemergt.', 'properties' => [
+                        'subject_type' => ['type' => 'string'],
+                        'template_used' => ['type' => 'string'],
+                        'model' => ['type' => ['string', 'null']],
+                        'usage' => ['type' => ['object', 'null']],
+                        'freshness' => ['type' => 'object', 'properties' => [
+                            'source' => ['type' => 'string'],
+                            'as_of' => ['type' => 'string'],
+                            'staleness_seconds' => ['type' => ['integer', 'null']],
+                        ]],
+                        'subject' => ['type' => 'object', 'properties' => [
+                            'facts_count' => ['type' => 'integer'],
+                            'edges_count' => ['type' => 'integer'],
+                        ]],
+                        'semantic_layer' => ['type' => 'object', 'properties' => [
+                            'injected' => ['type' => 'boolean'],
+                            'token_count' => ['type' => ['integer', 'null']],
+                            'error' => ['type' => ['string', 'null']],
+                        ]],
+                        'recipe' => ['type' => ['object', 'null'], 'properties' => [
+                            'key' => ['type' => 'string'],
+                            'name' => ['type' => 'string'],
+                        ]],
+                    ]],
+                ],
+            ],
         ];
     }
 }
