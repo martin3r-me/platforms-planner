@@ -139,6 +139,10 @@ class UpdateTaskTool implements ToolContract, ToolMetadataContract
                     'type' => 'integer',
                     'description' => 'Optional: Neue Slot-ID. Nutze "planner.project_slots.GET" um Slots zu finden. Setze auf null, um die Aufgabe aus dem Slot ins Backlog zu verschieben. WICHTIG: Um eine Aufgabe in einen anderen Slot zu verschieben, setze diese ID. Der Slot muss zum gleichen Projekt gehören wie project_id.'
                 ],
+                'task_group_id' => [
+                    'type' => 'integer',
+                    'description' => 'Optional: persönliche Spalte von "Meine Aufgaben" (eigene Task-Gruppe). null = Inbox. Spalten via "planner.task_groups.GET".'
+                ],
                 'user_in_charge_id' => [
                     'type' => 'integer',
                     'description' => 'Optional: Neue User-ID des zuständigen Users. Frage nach, wenn der Nutzer die Zuständigkeit ändern möchte.'
@@ -437,6 +441,19 @@ class UpdateTaskTool implements ToolContract, ToolMetadataContract
             // WICHTIG: Wenn nur andere Felder geändert werden (z.B. description, dod), 
             // NICHT project_slot_order setzen - es behält seinen aktuellen Wert
             // Nur wenn project_slot_id geändert wird, wird project_slot_order auch aktualisiert
+
+            if (array_key_exists('task_group_id', $arguments) && $arguments['task_group_id'] !== '') {
+                $rawGroupId = $arguments['task_group_id'];
+                if ($rawGroupId === null || $rawGroupId === 0 || $rawGroupId === '0' || $rawGroupId === 'null') {
+                    $updateData['task_group_id'] = null;
+                } else {
+                    $group = \Platform\Planner\Models\PlannerTaskGroup::where('user_id', $context->user->id)->find((int) $rawGroupId);
+                    if (!$group) {
+                        return ToolResult::error('TASK_GROUP_NOT_FOUND', 'Spalte nicht gefunden oder gehört nicht dir. Nutze "planner.task_groups.GET".');
+                    }
+                    $updateData['task_group_id'] = $group->id;
+                }
+            }
 
             if (array_key_exists('user_in_charge_id', $arguments)) {
                 $val = $arguments['user_in_charge_id'];

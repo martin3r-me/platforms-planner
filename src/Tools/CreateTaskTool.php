@@ -81,6 +81,10 @@ class CreateTaskTool implements ToolContract, ToolDependencyContract, ToolMetada
                     'type' => 'integer',
                     'description' => 'Optional: ID des Projekt-Slots. Wenn angegeben, wird die Aufgabe dem Slot zugeordnet. project_id muss dann auch gesetzt sein. Nutze "planner.project_slots.GET" um Slots zu finden.'
                 ],
+                'task_group_id' => [
+                    'type' => 'integer',
+                    'description' => 'Optional: persönliche Spalte von "Meine Aufgaben" (eigene Task-Gruppe). Siehe "planner.task_groups.GET".'
+                ],
                 'user_in_charge_id' => [
                     'type' => 'integer',
                     'description' => 'Optional: ID des Users, der für die Aufgabe zuständig ist. Wenn nicht angegeben (oder explizit null), wird der aktuelle User verwendet. Nutze "core.users.list" um Users zu finden.'
@@ -207,6 +211,15 @@ class CreateTaskTool implements ToolContract, ToolDependencyContract, ToolMetada
                 return $err;
             }
 
+            $taskGroupId = null;
+            if (!empty($arguments['task_group_id'])) {
+                $group = \Platform\Planner\Models\PlannerTaskGroup::where('user_id', $context->user->id)->find((int) $arguments['task_group_id']);
+                if (!$group) {
+                    return ToolResult::error('TASK_GROUP_NOT_FOUND', 'Spalte nicht gefunden oder gehört nicht dir. Nutze "planner.task_groups.GET".');
+                }
+                $taskGroupId = $group->id;
+            }
+
             // Order berechnen (neue Aufgabe kommt an den Anfang)
             $order = null;
             $projectSlotOrder = 0; // Default für Backlog-Aufgaben (ohne Slot)
@@ -263,6 +276,7 @@ class CreateTaskTool implements ToolContract, ToolDependencyContract, ToolMetada
                 'due_date' => $dueDate,
                 'project_id' => $project?->id,
                 'project_slot_id' => $projectSlotId, // null für Backlog, Slot-ID für Slot-Aufgaben
+                'task_group_id' => $taskGroupId,
                 'user_id' => $context->user->id,
                 'user_in_charge_id' => $userInChargeId,
                 'team_id' => $teamId,

@@ -338,6 +338,8 @@ class PlannerServiceProvider extends ServiceProvider
             // Task-Tools
             $registry->register(new \Platform\Planner\Tools\CreateTaskTool());
             $registry->register(new \Platform\Planner\Tools\ListTasksTool());
+            $registry->register(new \Platform\Planner\Tools\ListTaskGroupsTool());
+            $registry->register(new \Platform\Planner\Tools\CreateTaskGroupTool());
             $registry->register(new \Platform\Planner\Tools\UpdateTaskTool());
             $registry->register(new \Platform\Planner\Tools\BulkCreateTasksTool());
             $registry->register(new \Platform\Planner\Tools\BulkUpdateTasksTool());

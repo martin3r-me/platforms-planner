@@ -120,7 +120,7 @@ class ListTasksTool implements ToolContract, ToolMetadataContract
 
             // Query aufbauen
             $query = PlannerTask::query()
-                ->with(['project', 'projectSlot', 'user', 'userInCharge', 'plannedTimeEntries']);
+                ->with(['project', 'projectSlot', 'user', 'userInCharge', 'taskGroup', 'plannedTimeEntries']);
 
             // Content-Authz: nur graph-sichtbare Tasks (Ersteller ODER Zuständiger
             // ODER Projekt graph-erreichbar) — wie die UI.
@@ -268,6 +268,8 @@ class ListTasksTool implements ToolContract, ToolMetadataContract
                     'user_in_charge_id' => $task->user_in_charge_id,
                     'user_in_charge_name' => $task->userInCharge?->name ?? 'Unbekannt',
                     'is_personal' => $task->project_id === null,
+                    'task_group_id' => $task->task_group_id,
+                    'task_group_name' => $task->taskGroup?->label,
                     'planned_minutes' => $task->totalPlannedMinutes(),
                     'story_points' => $task->story_points?->value,
                     'story_points_label' => $task->story_points?->label(),
